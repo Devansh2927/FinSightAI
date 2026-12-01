@@ -9,8 +9,8 @@ python-dotenv>=1.0
 python-multipart>=0.0.9
 pydantic>=2.6
 PyJWT>=2.8
-pandas>=2.2
-numpy>=1.26
-scikit-learn>=1.4
-xgboost>=2.0
+numpy==2.4.6
+pandas==2.3.3
+scikit-learn==1.9.1
+xgboost==3.2.0
 joblib>=1.3
