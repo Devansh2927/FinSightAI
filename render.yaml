@@ -1,0 +1,25 @@
+# Render Blueprint: ONE web service. The FastAPI app serves both the API and the web UI.
+# The database is Neon (external). Render dashboard -> New -> Blueprint -> pick this repo.
+services:
+  - type: web
+    name: finsight
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements-backend.txt && (test -f models/fraud_model.joblib || python -m src.ml.train --synthetic 120000)
+    startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL          # Neon connection string
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ANALYST_PASSWORD
+        sync: false
+      - key: VIEWER_PASSWORD
+        sync: false

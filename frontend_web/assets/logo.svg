@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="FinSight AI logo">
+  <defs>
+    <linearGradient id="g" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6366f1"/>
+      <stop offset="0.55" stop-color="#3b82f6"/>
+      <stop offset="1" stop-color="#22d3ee"/>
+    </linearGradient>
+    <linearGradient id="s" x1="32" y1="4" x2="32" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path d="M32 3.5 55 11.8v18.6c0 14.4-9.7 24.6-23 30.1C18.700 55 9 44.800 9 30.400V11.800Z" fill="url(#g)"/>
+  <path d="M32 3.5 55 11.8v18.6c0 14.4-9.7 24.6-23 30.1C18.700 55 9 44.800 9 30.400V11.800Z" fill="url(#s)"/>
+  <path d="M17 34h8l4.500-12 6 19 4.500-12H47" fill="none" stroke="#fff" stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="47" cy="30" r="3.600" fill="#fff"/>
+  <circle cx="47" cy="30" r="6.500" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.500"/>
+</svg>

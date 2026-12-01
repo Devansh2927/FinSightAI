@@ -1,0 +1,6 @@
+# Streamlit frontend. Used by Dockerfile.frontend and Render.
+# Streamlit is capped because its chart/table width arguments have been changing between releases.
+streamlit>=1.40,<1.50
+requests>=2.31
+pandas>=2.2
+plotly>=5.20,<7

@@ -1,0 +1,96 @@
+// FinSight AI - Power BI measures.
+// Written against the reporting views in database/views.sql. NOT yet opened in Power BI Desktop:
+// paste them into a Measures table and fix any column-name mismatch the editor reports.
+//
+// Tables (Import mode, from PostgreSQL):
+//   v_transactions_enriched  (fact)      v_daily_summary   v_hourly_pattern
+//   v_geo_risk               v_high_risk_customers         v_alert_queue
+// Add a Calendar table:  Calendar = CALENDAR(DATE(2026,10,1), DATE(2026,10,31))
+// and a calculated column on the fact table:  txn_date = DATEVALUE(v_transactions_enriched[txn_ts])
+// then relate Calendar[Date] -> v_transactions_enriched[txn_date] (one-to-many).
+
+// ---------- Volume ----------
+Total Transactions = COUNTROWS ( v_transactions_enriched )
+Total Value = SUM ( v_transactions_enriched[amount] )
+Average Transaction = DIVIDE ( [Total Value], [Total Transactions] )
+
+// ---------- Labelled fraud (ground truth, for evaluation) ----------
+Fraud Transactions =
+CALCULATE ( [Total Transactions], v_transactions_enriched[is_fraud] = 1 )
+
+Fraud Rate = DIVIDE ( [Fraud Transactions], [Total Transactions] )
+
+Fraud Value =
+CALCULATE ( [Total Value], v_transactions_enriched[is_fraud] = 1 )
+
+// ---------- Detection performance ----------
+High Risk Transactions =
+CALCULATE (
+    [Total Transactions],
+    v_transactions_enriched[risk_band] IN { "HIGH", "CRITICAL" }
+)
+
+Fraud Caught (High+Critical) =
+CALCULATE (
+    [Fraud Transactions],
+    v_transactions_enriched[risk_band] IN { "HIGH", "CRITICAL" }
+)
+
+High Risk Precision = DIVIDE ( [Fraud Caught (High+Critical)], [High Risk Transactions] )
+Fraud Recall = DIVIDE ( [Fraud Caught (High+Critical)], [Fraud Transactions] )
+
+Fraud Value Caught % =
+DIVIDE (
+    CALCULATE (
+        [Fraud Value],
+        v_transactions_enriched[risk_band] IN { "HIGH", "CRITICAL" }
+    ),
+    [Fraud Value]
+)
+
+Alerts Per Fraud Caught = DIVIDE ( [High Risk Transactions], [Fraud Caught (High+Critical)] )
+
+// NOTE: scores for the model's own training period are in-sample, so these precision/recall
+// figures look better than real life. Held-out metrics are in the API: GET /api/v1/model/metrics.
+
+// ---------- Alerts ----------
+Open Alerts =
+CALCULATE (
+    DISTINCTCOUNT ( v_transactions_enriched[alert_id] ),
+    v_transactions_enriched[alert_status] = "OPEN"
+)
+
+Alerts Under Investigation =
+CALCULATE (
+    DISTINCTCOUNT ( v_transactions_enriched[alert_id] ),
+    v_transactions_enriched[alert_status] = "UNDER_INVESTIGATION"
+)
+
+High Risk Customers = COUNTROWS ( FILTER ( v_high_risk_customers, v_high_risk_customers[high_risk_txns] > 0 ) )
+
+Average Risk Score = AVERAGE ( v_transactions_enriched[risk_score] )
+
+// ---------- Trends ----------
+Fraud Rate 7D =
+VAR LastDay = MAX ( 'Calendar'[Date] )
+RETURN
+    CALCULATE (
+        [Fraud Rate],
+        DATESINPERIOD ( 'Calendar'[Date], LastDay, -7, DAY )
+    )
+
+Fraud Rate Previous Day =
+CALCULATE ( [Fraud Rate], DATEADD ( 'Calendar'[Date], -1, DAY ) )
+
+// ---------- Geography ----------
+Foreign IP Share =
+DIVIDE (
+    CALCULATE (
+        [Total Transactions],
+        FILTER (
+            v_transactions_enriched,
+            v_transactions_enriched[ip_country] <> v_transactions_enriched[customer_country]
+        )
+    ),
+    [Total Transactions]
+)

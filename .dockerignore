@@ -1,0 +1,14 @@
+.venv
+venv
+__pycache__
+*.pyc
+.git
+.github
+.env
+*.db
+data
+notebooks
+tests
+docs
+powerbi
+.pytest_cache

@@ -1,0 +1,25 @@
+FROM python:3.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
+WORKDIR /app
+
+COPY requirements-backend.txt .
+RUN pip install -r requirements-backend.txt
+
+COPY backend ./backend
+COPY src ./src
+COPY database ./database
+COPY models ./models
+COPY frontend_web ./frontend_web
+
+# Serve the model you committed in models/. If there is none, train a default one on
+# synthetic data so the image always starts with a working model.
+RUN test -f models/fraud_model.joblib || python -m src.ml.train --synthetic 120000
+
+RUN useradd --create-home appuser && chown -R appuser /app
+USER appuser
+
+EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=40s \
+  CMD python -c "import os,urllib.request as u; u.urlopen('http://127.0.0.1:%s/api/v1/health' % os.getenv('PORT','8000'), timeout=4)"
+CMD ["sh", "-c", "uvicorn backend.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

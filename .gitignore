@@ -1,0 +1,25 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.env
+*.db
+*.db-wal
+*.db-shm
+
+# datasets can be large; regenerate or download them
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+.ipynb_checkpoints/
+.pytest_cache/
+
+# trained models are ignored, except the one the deployed API serves
+*.joblib
+!models/fraud_model.joblib
+models/metrics.json
+
+*.pbix.bak
+.DS_Store
