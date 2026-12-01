@@ -137,7 +137,7 @@ Docker Compose and a free Neon + Render route (one web service: API and UI toget
 ## What has and hasn't been verified
 
 Built and checked in a sandbox that had Python, pandas and scikit-learn but **no FastAPI, Streamlit, PostgreSQL, XGBoost,
-Docker or internet access to hosting services**. Be clear with yourself and your examiner about which is which.
+Docker or internet access to hosting services**.
 
 | Verified by running | Checked only with stand-ins | Not run at all |
 | --- | --- | --- |
